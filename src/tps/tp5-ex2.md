@@ -38,12 +38,18 @@ Pour tous les abonnés disposant d'un parrain officiel, affichez le nom du fille
 SELECT Filleul.nom AS Abonne, Parrain.nom AS Parrain FROM ABONNES Filleul JOIN ABONNES Parrain ON Filleul.id_parrain = Parrain.id_abonne;
 -->
 
-**3. Dénombrer les réalisateurs distincts ayant officié par genre**
+**3. Artistes ayant été à la fois réalisateur et acteur principal sur la même œuvre**
 
-Pour chaque genre du catalogue, affichez son intitulé (`nom`) ainsi que le nombre de réalisateurs distincts ayant dirigé au moins une œuvre dans ce genre, sous l'alias `NbRealisateurs` (en incluant les genres sans réalisateur avec la valeur 0).
+Affichez sans doublon le nom (`nom`), le prénom (`prenom`) et le titre du contenu (`titre`) pour les artistes ayant cumulé les rôles de réalisateur et d'acteur principal sur un même contenu.
+
+<details>
+<summary>💡 Indice</summary>
+
+Effectuez deux jointures sur la table `PARTICIPATIONS` avec des alias distincts liés sur le même `id_personne` et le même `id_contenu`.
+</details>
 
 <!-- expected-query: Q3
-SELECT G.nom, COUNT(DISTINCT Part.id_personne) AS NbRealisateurs FROM GENRES G LEFT JOIN CONTENUS C ON G.id_genre = C.id_genre LEFT JOIN PARTICIPATIONS Part ON C.id_contenu = Part.id_contenu AND Part.role = 'Realisateur' GROUP BY G.id_genre, G.nom;
+SELECT DISTINCT P.nom, P.prenom, C.titre FROM PERSONNES P JOIN PARTICIPATIONS P1 ON P.id_personne = P1.id_personne AND P1.role = 'Realisateur' JOIN PARTICIPATIONS P2 ON P.id_personne = P2.id_personne AND P2.role = 'Acteur principal' AND P1.id_contenu = P2.id_contenu JOIN CONTENUS C ON P1.id_contenu = C.id_contenu;
 -->
 
 **4. Synthèse d'activité par genre : volume de contenus et note moyenne**

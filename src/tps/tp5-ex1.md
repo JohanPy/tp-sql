@@ -14,7 +14,7 @@ show_save_db: false
 
 # Exercice 1 : Partie I - Requêtes de base et jointures simples
 
-## Questions (15 questions)
+## Questions (14 questions)
 
 **1. Afficher tous les abonnés de la plateforme**
 
@@ -104,40 +104,26 @@ Pour chaque contenu du catalogue, affichez son titre (`titre`) et son nombre tot
 SELECT CONTENUS.titre, COUNT(VISIONNAGES.id_visionnage) AS NbVues FROM CONTENUS LEFT JOIN VISIONNAGES ON CONTENUS.id_contenu = VISIONNAGES.id_contenu GROUP BY CONTENUS.id_contenu, CONTENUS.titre;
 -->
 
-**12. Artistes ayant été à la fois réalisateur et acteur principal sur la même œuvre**
-
-Affichez sans doublon le nom (`nom`), le prénom (`prenom`) et le titre du contenu (`titre`) pour les artistes ayant cumulé les rôles de réalisateur et d'acteur principal sur un même contenu.
-
-<details>
-<summary>💡 Indice</summary>
-
-Effectuez deux jointures sur la table `PARTICIPATIONS` avec des alias distincts liés sur le même `id_personne` et le même `id_contenu`.
-</details>
-
-<!-- expected-query: Q12
-SELECT DISTINCT P.nom, P.prenom, C.titre FROM PERSONNES P JOIN PARTICIPATIONS P1 ON P.id_personne = P1.id_personne AND P1.role = 'Realisateur' JOIN PARTICIPATIONS P2 ON P.id_personne = P2.id_personne AND P2.role = 'Acteur principal' AND P1.id_contenu = P2.id_contenu JOIN CONTENUS C ON P1.id_contenu = C.id_contenu;
--->
-
-**13. Filtrer les abonnés d'une tranche d'âge spécifique**
+**12. Filtrer les abonnés d'une tranche d'âge spécifique**
 
 À partir de leur date de naissance (`date_naissance`), affichez l'identifiant (`id_abonne`), le nom (`nom`), le prénom (`prenom`) et la date de naissance des abonnés nés entre 2000 et 2005 inclus.
 
-<!-- expected-query: Q13
+<!-- expected-query: Q12
 SELECT id_abonne, nom, prenom, date_naissance FROM ABONNES WHERE strftime('%Y', date_naissance) BETWEEN '2000' AND '2005';
 -->
 
-**14. Associer chaque réalisateur aux abonnés ayant mis ses films en favoris**
+**13. Associer chaque réalisateur aux abonnés ayant mis ses films en favoris**
 
 Affichez sans doublon le nom du réalisateur sous l'alias `Realisateur`, le titre du film (`titre`) et le nom de l'abonné sous l'alias `Abonne` qui a placé cette œuvre dans ses favoris.
 
-<!-- expected-query: Q14
+<!-- expected-query: Q13
 SELECT DISTINCT P.nom AS Realisateur, C.titre, A.nom AS Abonne FROM PERSONNES P JOIN PARTICIPATIONS Part ON P.id_personne = Part.id_personne AND Part.role = 'Realisateur' JOIN CONTENUS C ON Part.id_contenu = C.id_contenu JOIN FAVORIS F ON C.id_contenu = F.id_contenu JOIN ABONNES A ON F.id_abonne = A.id_abonne;
 -->
 
-**15. Détecter les contenus orphelins sans aucun visionnage**
+**14. Détecter les contenus orphelins sans aucun visionnage**
 
 Identifiez les contenus orphelins : affichez l'identifiant (`id_contenu`) et le titre (`titre`) des contenus présents au catalogue qui n'ont fait l'objet d'aucun visionnage enregistré.
 
-<!-- expected-query: Q15
+<!-- expected-query: Q14
 SELECT CONTENUS.id_contenu, CONTENUS.titre FROM CONTENUS LEFT JOIN VISIONNAGES ON CONTENUS.id_contenu = VISIONNAGES.id_contenu WHERE VISIONNAGES.id_visionnage IS NULL;
 -->

@@ -14,7 +14,7 @@ show_save_db: false
 
 # Exercice 3 : Partie III - Requêtes très avancées
 
-## Questions (12 questions)
+## Questions (13 questions)
 
 **1. Évaluer l'engagement global d'un abonné**
 
@@ -122,7 +122,15 @@ Affichez la date de visionnage (`date_visionnage`) et le nombre de genres diffé
 SELECT V.date_visionnage, COUNT(DISTINCT C.id_genre) AS NbGenresVus FROM VISIONNAGES V JOIN CONTENUS C ON V.id_contenu = C.id_contenu GROUP BY V.date_visionnage HAVING COUNT(DISTINCT C.id_genre) >= 4;
 -->
 
-**12. Division relationnelle : Abonnés ayant vu tous les films d'un genre donné**
+**12. Dénombrer les réalisateurs distincts ayant officié par genre**
+
+Pour chaque genre du catalogue, affichez son intitulé (`nom`) ainsi que le nombre de réalisateurs distincts ayant dirigé au moins une œuvre dans ce genre, sous l'alias `NbRealisateurs` (en incluant les genres sans réalisateur avec la valeur 0).
+
+<!-- expected-query: Q12
+SELECT G.nom, COUNT(DISTINCT Part.id_personne) AS NbRealisateurs FROM GENRES G LEFT JOIN CONTENUS C ON G.id_genre = C.id_genre LEFT JOIN PARTICIPATIONS Part ON C.id_contenu = Part.id_contenu AND Part.role = 'Realisateur' GROUP BY G.id_genre, G.nom;
+-->
+
+**13. Division relationnelle : Abonnés ayant vu tous les films d'un genre donné**
 
 Problème de division relationnelle : affichez l'identifiant (`id_abonne`), le nom (`nom`) et le prénom (`prenom`) des abonnés qui ont visionné l'intégralité de tous les films du genre d'identifiant 1 (`id_genre = 1`).
 
@@ -132,6 +140,6 @@ Problème de division relationnelle : affichez l'identifiant (`id_abonne`), le n
 Dans la clause `HAVING`, comparez le nombre de contenus distincts visionnés par l'abonné au nombre total de films du genre via `(SELECT COUNT(*) FROM CONTENUS WHERE id_genre = 1 AND type_format = 'Film')`.
 </details>
 
-<!-- expected-query: Q12
+<!-- expected-query: Q13
 SELECT A.id_abonne, A.nom, A.prenom FROM ABONNES A JOIN VISIONNAGES V ON A.id_abonne = V.id_abonne JOIN CONTENUS C ON V.id_contenu = C.id_contenu WHERE C.id_genre = 1 AND C.type_format = 'Film' GROUP BY A.id_abonne, A.nom, A.prenom HAVING COUNT(DISTINCT C.id_contenu) = (SELECT COUNT(*) FROM CONTENUS WHERE id_genre = 1 AND type_format = 'Film');
 -->

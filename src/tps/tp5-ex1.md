@@ -14,7 +14,7 @@ show_save_db: false
 
 # Exercice 1 : Partie I - Requêtes de base et jointures simples
 
-## Questions (14 questions)
+## Questions (10 questions)
 
 **1. Afficher tous les abonnés de la plateforme**
 
@@ -80,50 +80,18 @@ Pour chaque favori enregistré, affichez le nom de l'abonné (`nom`), son préno
 SELECT DISTINCT ABONNES.nom, ABONNES.prenom, CONTENUS.titre, GENRES.nom AS Genre FROM FAVORIS JOIN ABONNES ON FAVORIS.id_abonne = ABONNES.id_abonne JOIN CONTENUS ON FAVORIS.id_contenu = CONTENUS.id_contenu JOIN GENRES ON CONTENUS.id_genre = GENRES.id_genre;
 -->
 
-**9. Compter les contenus disponibles par genre**
-
-Pour chaque genre, affichez son libellé (`nom`) et le nombre total de contenus associés sous l'alias `NbContenus`. Tous les genres doivent figurer dans le résultat (en affichant 0 pour ceux sans aucun contenu).
-
-<!-- expected-query: Q9
-SELECT GENRES.nom, COUNT(CONTENUS.id_contenu) AS NbContenus FROM GENRES LEFT JOIN CONTENUS ON GENRES.id_genre = CONTENUS.id_genre GROUP BY GENRES.id_genre, GENRES.nom;
--->
-
-**10. Identifier les abonnés très actifs**
-
-Affichez le nom (`nom`), le prénom (`prenom`) et le nombre de visionnages distincts sous l'alias `NbVisionnages` pour les abonnés ayant visionné strictement plus de 5 contenus.
-
-<!-- expected-query: Q10
-SELECT ABONNES.nom, ABONNES.prenom, COUNT(VISIONNAGES.id_visionnage) AS NbVisionnages FROM ABONNES JOIN VISIONNAGES ON ABONNES.id_abonne = VISIONNAGES.id_abonne GROUP BY ABONNES.id_abonne, ABONNES.nom, ABONNES.prenom HAVING COUNT(VISIONNAGES.id_visionnage) > 5;
--->
-
-**11. Mesurer la popularité des contenus par le nombre de visionnages**
-
-Pour chaque contenu du catalogue, affichez son titre (`titre`) et son nombre total de visionnages sous l'alias `NbVues` (en incluant les contenus jamais regardés avec la valeur 0).
-
-<!-- expected-query: Q11
-SELECT CONTENUS.titre, COUNT(VISIONNAGES.id_visionnage) AS NbVues FROM CONTENUS LEFT JOIN VISIONNAGES ON CONTENUS.id_contenu = VISIONNAGES.id_contenu GROUP BY CONTENUS.id_contenu, CONTENUS.titre;
--->
-
-**12. Filtrer les abonnés d'une tranche d'âge spécifique**
+**9. Filtrer les abonnés d'une tranche d'âge spécifique**
 
 À partir de leur date de naissance (`date_naissance`), affichez l'identifiant (`id_abonne`), le nom (`nom`), le prénom (`prenom`) et la date de naissance des abonnés nés entre 2000 et 2005 inclus.
 
-<!-- expected-query: Q12
+<!-- expected-query: Q9
 SELECT id_abonne, nom, prenom, date_naissance FROM ABONNES WHERE strftime('%Y', date_naissance) BETWEEN '2000' AND '2005';
 -->
 
-**13. Associer chaque réalisateur aux abonnés ayant mis ses films en favoris**
+**10. Associer chaque réalisateur aux abonnés ayant mis ses films en favoris**
 
 Affichez sans doublon le nom du réalisateur sous l'alias `Realisateur`, le titre du film (`titre`) et le nom de l'abonné sous l'alias `Abonne` qui a placé cette œuvre dans ses favoris.
 
-<!-- expected-query: Q13
+<!-- expected-query: Q10
 SELECT DISTINCT P.nom AS Realisateur, C.titre, A.nom AS Abonne FROM PERSONNES P JOIN PARTICIPATIONS Part ON P.id_personne = Part.id_personne AND Part.role = 'Realisateur' JOIN CONTENUS C ON Part.id_contenu = C.id_contenu JOIN FAVORIS F ON C.id_contenu = F.id_contenu JOIN ABONNES A ON F.id_abonne = A.id_abonne;
--->
-
-**14. Détecter les contenus orphelins sans aucun visionnage**
-
-Identifiez les contenus orphelins : affichez l'identifiant (`id_contenu`) et le titre (`titre`) des contenus présents au catalogue qui n'ont fait l'objet d'aucun visionnage enregistré.
-
-<!-- expected-query: Q14
-SELECT CONTENUS.id_contenu, CONTENUS.titre FROM CONTENUS LEFT JOIN VISIONNAGES ON CONTENUS.id_contenu = VISIONNAGES.id_contenu WHERE VISIONNAGES.id_visionnage IS NULL;
 -->

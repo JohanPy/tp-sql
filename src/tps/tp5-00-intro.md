@@ -26,10 +26,10 @@ Ce TP de synthèse vous fait travailler sur la base **`NetflixStream`**, modéli
 - **Favoris** : Liste des œuvres sauvegardées par chaque abonné
 
 Progression pédagogique :
-- **Partie I** : Requêtes de base et jointures simples (14 questions)
-- **Partie II** : Requêtes intermédiaires avec agrégats, orphelins et conditions (9 questions)
-- **Partie III** : Requêtes avancées, auto-jointures, dates et division relationnelle (13 questions)
-- **Partie IV** : Bonus - Défis complexes, détection de fraudes et hiérarchies (8 questions)
+- **Partie I** : Requêtes de base et jointures simples (10 questions)
+- **Partie II** : Requêtes intermédiaires avec agrégats, orphelins et conditions (14 questions)
+- **Partie III** : Requêtes avancées, auto-jointures, dates et division relationnelle (15 questions)
+- **Partie IV** : Bonus - Défis complexes, détection de fraudes et hiérarchies (5 questions)
 
 ## Schéma de la base de données
 

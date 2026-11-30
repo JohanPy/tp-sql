@@ -14,7 +14,7 @@ show_save_db: false
 
 # Exercice 4 : Bonus - Défis complexes
 
-## Questions (8 questions)
+## Questions (5 questions)
 
 **1. Abonnés cumulant les 4 statuts clés**
 
@@ -60,15 +60,7 @@ Utilisez `CAST(JULIANDAY(MIN(V.date_visionnage)) - JULIANDAY(A.date_inscription)
 SELECT A.id_abonne, A.nom, CAST(JULIANDAY(MIN(V.date_visionnage)) - JULIANDAY(A.date_inscription) AS INT) AS JoursAvantPremierVisionnage FROM ABONNES A JOIN VISIONNAGES V ON A.id_abonne = V.id_abonne GROUP BY A.id_abonne, A.nom;
 -->
 
-**5. Calculer le taux de complétion moyen par contenu**
-
-Pour chaque contenu d'une durée strictement positive, calculez le ratio de complétion moyen (durée visionnée divisée par la durée totale de l'œuvre), exprimé en pourcentage et arrondi à 1 décimale sous l'alias `TauxCompletionPourcent`. Affichez le titre (`titre`), la durée (`duree_minutes`) et triez par taux décroissant.
-
-<!-- expected-query: Q5
-SELECT C.titre, C.duree_minutes, ROUND(AVG(CAST(V.duree_regardee_min AS FLOAT) / C.duree_minutes) * 100, 1) AS TauxCompletionPourcent FROM CONTENUS C JOIN VISIONNAGES V ON C.id_contenu = V.id_contenu WHERE C.duree_minutes > 0 GROUP BY C.id_contenu, C.titre, C.duree_minutes ORDER BY TauxCompletionPourcent DESC;
--->
-
-**6. Contenus mis en favoris par des abonnés mais jamais lancés par ceux-ci**
+**5. Contenus mis en favoris par des abonnés mais jamais lancés par ceux-ci**
 
 Identifiez les envies non concrétisées : affichez sans doublon le nom de l'abonné sous l'alias `Abonne` et le titre de l'œuvre (`titre`) pour les contenus que l'abonné a ajoutés dans ses favoris mais qu'il n'a encore jamais visionnés.
 
@@ -78,22 +70,6 @@ Identifiez les envies non concrétisées : affichez sans doublon le nom de l'abo
 Utilisez `WHERE NOT EXISTS (SELECT 1 FROM VISIONNAGES WHERE ...)` reliant le même abonné et le même contenu.
 </details>
 
-<!-- expected-query: Q6
+<!-- expected-query: Q5
 SELECT DISTINCT A.nom AS Abonne, C.titre FROM FAVORIS F JOIN ABONNES A ON F.id_abonne = A.id_abonne JOIN CONTENUS C ON F.id_contenu = C.id_contenu WHERE NOT EXISTS (SELECT 1 FROM VISIONNAGES V WHERE V.id_abonne = F.id_abonne AND V.id_contenu = F.id_contenu);
--->
-
-**7. Réalisateurs dont tous les contenus notés ont obtenu une moyenne supérieure à 4**
-
-Affichez le nom (`nom`), le prénom (`prenom`), le nombre d'œuvres sous l'alias `NbOeuvres` et la note moyenne globale arrondie à 2 décimales sous l'alias `NoteMoyenneGlobale`, pour les réalisateurs dont l'ensemble des contenus ayant reçu des avis enregistrent une note moyenne strictement supérieure ou égale à 4.0.
-
-<!-- expected-query: Q7
-SELECT P.nom, P.prenom, COUNT(DISTINCT C.id_contenu) AS NbOeuvres, ROUND(AVG(V.note_avis), 2) AS NoteMoyenneGlobale FROM PERSONNES P JOIN PARTICIPATIONS Part ON P.id_personne = Part.id_personne AND Part.role = 'Realisateur' JOIN CONTENUS C ON Part.id_contenu = C.id_contenu JOIN VISIONNAGES V ON C.id_contenu = V.id_contenu WHERE V.note_avis IS NOT NULL GROUP BY P.id_personne, P.nom, P.prenom HAVING AVG(V.note_avis) >= 4.0;
--->
-
-**8. Genres sous la responsabilité exclusive d'un seul réalisateur**
-
-Affichez le libellé du genre (`nom`) et le nombre de réalisateurs sous l'alias `NbRealisateurs`, pour les seuls genres cinématographiques dont l'ensemble des œuvres présentes au catalogue a été dirigé par un seul et unique réalisateur.
-
-<!-- expected-query: Q8
-SELECT G.nom, COUNT(DISTINCT Part.id_personne) AS NbRealisateurs FROM GENRES G JOIN CONTENUS C ON G.id_genre = C.id_genre JOIN PARTICIPATIONS Part ON C.id_contenu = Part.id_contenu AND Part.role = 'Realisateur' GROUP BY G.id_genre, G.nom HAVING COUNT(DISTINCT Part.id_personne) = 1;
 -->

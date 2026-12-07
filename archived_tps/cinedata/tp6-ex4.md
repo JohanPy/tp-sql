@@ -45,7 +45,7 @@ WHERE id_parrain IS NOT NULL);
 
 **2. Conflit d'horaire physique : même cinéphile noté à 2 séances en salle à la même heure**
 
-Détectez les incohérences ou fraudes de réservation : identifiez les cinéphiles enregistrés sur deux séances en salle (`vu_au_cinema = 1`) distinctes ayant lieu exactement à la même date et à la même heure. Affichez l'identifiant du membre (`id_cinephile`), son pseudo (`pseudo`), la date (`date_seance`), l'horaire (`heure_seance`), le titre du premier film sous l'alias `Film1` et du second sous l'alias `Film2` (`A1.id_film < A2.id_film`).
+Détectez les incohérences ou fraudes de réservation : identifiez les cinéphiles enregistrés sur deux séances en salle (`vu_au_cinema = 1`) distinctes ayant lieu exactement à la même date et à la même heure. Affichez l'identifiant du membre (`id_cinephile`), son pseudo (`pseudo`), la date (`date_seance`), l'horaire (`heure_seance`), le titre du premier film sous l'alias `Film1` et du second sous l'alias `Film2`, sans doublon symétrique.
 
 <!-- expected-query: Q2
 SELECT A1.id_cinephile, C.pseudo, A1.date_seance, A1.heure_seance, F1.titre AS Film1, F2.titre AS Film2 FROM AVIS A1 JOIN AVIS A2 ON A1.id_cinephile = A2.id_cinephile AND A1.date_seance = A2.date_seance AND A1.heure_seance = A2.heure_seance AND A1.id_film < A2.id_film AND A1.vu_au_cinema = 1 AND A2.vu_au_cinema = 1 JOIN CINEPHILES C ON A1.id_cinephile = C.id_cinephile JOIN FILMS F1 ON A1.id_film = F1.id_film JOIN FILMS F2 ON A2.id_film = F2.id_film;
@@ -95,24 +95,24 @@ JOIN CINEPHILES GP ON P.id_parrain = GP.id_cinephile;
 
 **4. Calculer le délai moyen entre la sortie d'un film et son visionnage**
 
-Pour chaque film ayant reçu des avis postérieurs à sa date de sortie, calculez le délai moyen en jours écoulé avant la projection (`date_seance - date_sortie`), arrondi à 1 décimale sous l'alias `DelaiMoyenJours`. Affichez le titre du film (`titre`) et sa date de sortie (`date_sortie`).
+Pour chaque film ayant reçu des avis postérieurs à sa date de sortie, calculez le délai moyen en jours écoulé entre la sortie et la séance, arrondi à 1 décimale sous l'alias `DelaiMoyenJours`. Affichez le titre du film (`titre`) et sa date de sortie (`date_sortie`).
 
 <!-- expected-query: Q4
-SELECT F.titre, F.date_sortie, ROUND(AVG(CAST(JULIANDAY(A.date_seance) - JULIANDAY(F.date_sortie) AS INT)), 1) AS DelaiMoyenJours FROM FILMS F JOIN AVIS A ON F.id_film = A.id_film WHERE A.date_seance >= F.date_sortie GROUP BY F.id_film, F.titre, F.date_sortie;
+SELECT F.titre, F.date_sortie, ROUND(AVG(DATEDIFF(A.date_seance, F.date_sortie)), 1) AS DelaiMoyenJours FROM FILMS F JOIN AVIS A ON F.id_film = A.id_film WHERE A.date_seance >= F.date_sortie GROUP BY F.id_film, F.titre, F.date_sortie;
 -->
 
 <details>
 <summary>💡 Solution</summary>
 
 ```sql
-SELECT F.titre, F.date_sortie, ROUND(AVG(CAST(JULIANDAY(A.date_seance) - JULIANDAY(F.date_sortie) AS INT)), 1) AS DelaiMoyenJours
+SELECT F.titre, F.date_sortie, ROUND(AVG(DATEDIFF(A.date_seance, F.date_sortie)), 1) AS DelaiMoyenJours
 FROM FILMS F
 JOIN AVIS A ON F.id_film = A.id_film
 WHERE A.date_seance >= F.date_sortie
 GROUP BY F.id_film, F.titre, F.date_sortie;
 ```
 
-*💡 Remarque : julianday(d2) - julianday(d1) calcule l'écart exact en nombre de jours entre deux dates.*
+*💡 Remarque : DATEDIFF(date_seance, date_sortie) calcule l'écart exact en nombre de jours entre deux dates.*
 </details>
 
 
@@ -120,7 +120,7 @@ GROUP BY F.id_film, F.titre, F.date_sortie;
 
 **5. Rendement financier par minute de film**
 
-Pour chaque long-métrage dont le budget et les recettes sont strictement positifs, calculez la recette brute générée par minute de projection (`recettes / duree_minutes`), arrondie à l'entier le plus proche sous l'alias `RecettesParMinute`. Affichez le titre (`titre`), les recettes, la durée et triez par rendement décroissant.
+Pour chaque long-métrage dont la durée et les recettes sont strictement positives, calculez la recette brute générée par minute de projection, arrondie à l'entier le plus proche sous l'alias `RecettesParMinute`. Affichez le titre (`titre`), les recettes, la durée et triez par rendement décroissant.
 
 <!-- expected-query: Q5
 SELECT titre, recettes, duree_minutes, ROUND(recettes / CAST(duree_minutes AS FLOAT), 0) AS RecettesParMinute FROM FILMS WHERE duree_minutes > 0 AND recettes > 0 ORDER BY RecettesParMinute DESC;
@@ -166,7 +166,7 @@ WHERE Filleul.id_parrain IS NOT NULL);
 
 **7. Réalisateurs dont tous les films répertoriés sont hautement rentables**
 
-Affichez le nom (`nom`), le prénom (`prenom`) et le nombre de films sous l'alias `NbFilms` pour les réalisateurs ayant dirigé au moins 2 films dans la base et dont chaque film a généré des recettes au moins deux fois supérieures à son budget (`recettes >= 2 * budget`).
+Affichez le nom (`nom`), le prénom (`prenom`) et le nombre de films sous l'alias `NbFilms` pour les réalisateurs ayant dirigé au moins 2 films dans la base et dont chaque film a généré des recettes au moins deux fois supérieures à son budget.
 
 <!-- expected-query: Q7
 SELECT P.nom, P.prenom, COUNT(F.id_film) AS NbFilms FROM PERSONNES P JOIN CASTINGS C ON P.id_personne = C.id_personne AND C.metier = 'Realisateur' JOIN FILMS F ON C.id_film = F.id_film WHERE F.budget > 0 GROUP BY P.id_personne, P.nom, P.prenom HAVING MIN(CAST(F.recettes AS FLOAT) / F.budget) >= 2.0 AND COUNT(F.id_film) >= 2;

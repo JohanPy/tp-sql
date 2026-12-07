@@ -57,6 +57,11 @@ async function runTests() {
 
   assert.strictEqual(queryVal("SELECT DATEDIFF('2024-03-20', '2024-03-15')"), 5);
   assert.strictEqual(queryVal("SELECT DATEDIFF('2024-03-15', '2024-03-20')"), -5);
+  assert.strictEqual(queryVal("SELECT TIMESTAMPDIFF(YEAR, '2000-06-15', '2025-06-14')"), 24);
+  assert.strictEqual(queryVal("SELECT TIMESTAMPDIFF(YEAR, '2000-06-15', '2025-06-15')"), 25);
+  assert.strictEqual(queryVal("SELECT TIMESTAMPDIFF(MONTH, '2024-01-20', '2024-03-19')"), 1);
+  assert.strictEqual(queryVal("SELECT TIMESTAMPDIFF(DAY, '2024-03-15', '2024-03-20')"), 5);
+  assert.strictEqual(queryVal("SELECT TIMESTAMPDIFF(YEAR, NULL, '2025-06-15')"), null);
   assert.strictEqual(queryVal("SELECT ADDDATE('2024-03-15', 5)"), '2024-03-20');
   assert.strictEqual(queryVal("SELECT SUBDATE('2024-03-15', 5)"), '2024-03-10');
   assert.strictEqual(queryVal("SELECT LAST_DAY('2024-02-10')"), '2024-02-29'); // 2024 bissextile

@@ -25,9 +25,9 @@ Ce TP de synthèse vous fait travailler sur la base **`CineData`**, modélisant 
 - **Avis** : Projections en salle de cinéma ou VOD avec horodatage exact, notes et commentaires
 
 Progression pédagogique :
-- **Partie I** : Requêtes de base et jointures simples (15 questions)
-- **Partie II** : Requêtes intermédiaires avec rentabilité, agrégats et conditions (9 questions)
-- **Partie III** : Requêtes avancées, binômes d'acteurs, temporalité et division relationnelle (12 questions)
+- **Partie I** : Filtrage multicritères, jointures et agrégats (9 questions)
+- **Partie II** : Analyses temporelles, conditionnelles et sous-requêtes (9 questions)
+- **Partie III** : Requêtes avancées, binômes et filtres complexes (11 questions)
 - **Partie IV** : Bonus - Défis complexes, collisions en salle et multi-statuts (8 questions)
 
 ## Schéma de la base de données

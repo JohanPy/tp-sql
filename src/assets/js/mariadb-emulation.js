@@ -103,6 +103,12 @@
     // On le renomme vers __ISNULL(...) pour invoquer l'UDF sans heurter la grammaire
     cleaned = cleaned.replace(/\bISNULL\s*\(/gi, '__ISNULL(');
 
+    // TIMESTAMPDIFF(YEAR, d1, d2) : l'unité n'est pas entre guillemets en MariaDB
+    cleaned = cleaned.replace(
+      /\bTIMESTAMPDIFF\s*\(\s*(MICROSECOND|SECOND|MINUTE|HOUR|DAY|WEEK|MONTH|QUARTER|YEAR)\s*,/gi,
+      "TIMESTAMPDIFF('$1',"
+    );
+
     return cleaned;
   }
 
@@ -241,6 +247,55 @@
       const diffMs = utc1 - utc2;
       return Math.round(diffMs / (1000 * 60 * 60 * 24));
     }, 2);
+
+    registerFunc(db, 'TIMESTAMPDIFF', function (unit, d1, d2) {
+      if (!unit) return null;
+      const dt1 = parseDate(d1);
+      const dt2 = parseDate(d2);
+      if (!dt1 || !dt2) return null;
+
+      const u = String(unit).trim().toUpperCase();
+      const sign = dt2.getTime() < dt1.getTime() ? -1 : 1;
+      const start = sign === 1 ? dt1 : dt2;
+      const end = sign === 1 ? dt2 : dt1;
+
+      if (u === 'YEAR') {
+        let years = end.getFullYear() - start.getFullYear();
+        const mDiff = end.getMonth() - start.getMonth();
+        if (mDiff < 0 || (mDiff === 0 && end.getDate() < start.getDate())) {
+          years--;
+        }
+        return sign * years;
+      }
+
+      if (u === 'MONTH' || u === 'QUARTER') {
+        let months = (end.getFullYear() - start.getFullYear()) * 12 + (end.getMonth() - start.getMonth());
+        if (end.getDate() < start.getDate()) {
+          months--;
+        }
+        return u === 'QUARTER' ? sign * Math.floor(months / 3) : sign * months;
+      }
+
+      const utcStart = Date.UTC(
+        start.getFullYear(), start.getMonth(), start.getDate(),
+        start.getHours(), start.getMinutes(), start.getSeconds()
+      );
+      const utcEnd = Date.UTC(
+        end.getFullYear(), end.getMonth(), end.getDate(),
+        end.getHours(), end.getMinutes(), end.getSeconds()
+      );
+      const diffMs = utcEnd - utcStart;
+
+      switch (u) {
+        case 'DAY': return sign * Math.floor(diffMs / (1000 * 60 * 60 * 24));
+        case 'WEEK': return sign * Math.floor(diffMs / (1000 * 60 * 60 * 24 * 7));
+        case 'HOUR': return sign * Math.floor(diffMs / (1000 * 60 * 60));
+        case 'MINUTE': return sign * Math.floor(diffMs / (1000 * 60));
+        case 'SECOND': return sign * Math.floor(diffMs / 1000);
+        case 'MICROSECOND': return sign * diffMs * 1000;
+        default: return null;
+      }
+    }, 3);
 
     registerFunc(db, 'ADDDATE', function (d, days) {
       const dt = parseDate(d);

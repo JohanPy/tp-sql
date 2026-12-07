@@ -1,101 +1,74 @@
 ---
 layout: base.njk
-title: "Exercice 1 : Partie I - Requêtes de base et jointures simples"
+title: "Exercice 1 : Partie I - Filtrage, jointures et agrégats"
 intitule: "TP 6 — Révision & Entraînement Autonome (CineData)"
 base: "CineData.sqlite"
 tpNum: 6
 exerciceNum: 1
-titre: "Exercice 1 : Partie I - Requêtes de base et jointures simples"
+titre: "Exercice 1 : Partie I - Filtrage, jointures et agrégats"
 permalink: "/tp6/exercice1/"
 tags: tp
 show_load_db: false
 show_save_db: false
 ---
 
-# Exercice 1 : Partie I - Requêtes de base et jointures simples
+# Exercice 1 : Partie I - Filtrage, jointures et agrégats
 
-## Questions (15 questions)
+## Questions (9 questions)
 
-**1. Lister tous les films disponibles**
+**1. Cinéphiles de Paris ou Lyon sans parrain avec une adresse en .fr**
 
-À partir de la table `FILMS`, affichez l'identifiant (`id_film`), le titre (`titre`), la date de sortie (`date_sortie`) et la durée en minutes (`duree_minutes`).
+Affichez l'identité (nom en majuscules, suivi d'un espace et du prénom, par exemple « DUPONT Jean ») sous l'alias `Identite`, l'adresse `email` et la `ville` des cinéphiles qui remplissent ces trois conditions :
+- ils habitent à Paris ou à Lyon ;
+- ils n'ont pas de parrain enregistré ;
+- leur adresse email se termine par « .fr ».
+
+Triez la liste par nom puis par prénom dans l'ordre alphabétique.
 
 <!-- expected-query: Q1
-SELECT id_film, titre, date_sortie, duree_minutes FROM FILMS;
+SELECT CONCAT(UPPER(nom), ' ', prenom) AS Identite, email, ville FROM CINEPHILES WHERE (ville = 'Paris' OR ville = 'Lyon') AND id_parrain IS NULL AND email LIKE '%.fr' ORDER BY nom ASC, prenom ASC;
 -->
 
 <details>
 <summary>💡 Solution</summary>
 
 ```sql
-SELECT id_film, titre, date_sortie, duree_minutes
-FROM FILMS;
+SELECT CONCAT(UPPER(nom), ' ', prenom) AS Identite, email, ville
+FROM CINEPHILES
+WHERE (ville = 'Paris' OR ville = 'Lyon')
+  AND id_parrain IS NULL
+  AND email LIKE '%.fr'
+ORDER BY nom ASC, prenom ASC;
 ```
 </details>
 
 
-**2. Lister les genres cinématographiques**
+**2. Films francophones ou japonais avec un sous-titre**
 
-À partir de la table `GENRES`, affichez l'identifiant (`id_genre`) et l'intitulé du genre (`nom_genre`).
+Affichez un libellé composé du titre suivi d'un espace et de l'année de sortie entre parenthèses (par exemple « Mon Film (2025) ») sous l'alias `FilmAnnee`, la langue originale (`langue_originale`) et la note TMDB (`note_tmdb`) des films dont la langue originale est le français (`'fr'`) ou le japonais (`'ja'`) et dont le titre contient le caractère deux-points « : ». Triez de la date de sortie la plus récente à la plus ancienne.
 
 <!-- expected-query: Q2
-SELECT id_genre, nom_genre FROM GENRES;
+SELECT CONCAT(titre, ' (', YEAR(date_sortie), ')') AS FilmAnnee, langue_originale, note_tmdb FROM FILMS WHERE (langue_originale = 'fr' OR langue_originale = 'ja') AND titre LIKE '%:%' ORDER BY date_sortie DESC;
 -->
 
 <details>
 <summary>💡 Solution</summary>
 
 ```sql
-SELECT id_genre, nom_genre
-FROM GENRES;
-```
-</details>
-
-
-**3. Films d'une durée supérieure à 150 minutes**
-
-Affichez le titre (`titre`), la durée (`duree_minutes`) et les recettes mondiales (`recettes`) des films d'une durée strictement supérieure à 150 minutes (2h30).
-
-<!-- expected-query: Q3
-SELECT titre, duree_minutes, recettes FROM FILMS WHERE duree_minutes > 150;
--->
-
-<details>
-<summary>💡 Solution</summary>
-
-```sql
-SELECT titre, duree_minutes, recettes
+SELECT CONCAT(titre, ' (', YEAR(date_sortie), ')') AS FilmAnnee, langue_originale, note_tmdb
 FROM FILMS
-WHERE duree_minutes > 150;
+WHERE (langue_originale = 'fr' OR langue_originale = 'ja')
+  AND titre LIKE '%:%'
+ORDER BY date_sortie DESC;
 ```
 </details>
 
 
-**4. Croiser chaque film avec ses genres**
-
-Pour chaque film, affichez son titre (`titre`) et le libellé du genre associé sous l'alias `Genre`.
-
-<!-- expected-query: Q4
-SELECT FILMS.titre, GENRES.nom_genre AS Genre FROM FILMS JOIN FILM_GENRES ON FILMS.id_film = FILM_GENRES.id_film JOIN GENRES ON FILM_GENRES.id_genre = GENRES.id_genre;
--->
-
-<details>
-<summary>💡 Solution</summary>
-
-```sql
-SELECT FILMS.titre, GENRES.nom_genre AS Genre
-FROM FILMS
-JOIN FILM_GENRES ON FILMS.id_film = FILM_GENRES.id_film
-JOIN GENRES ON FILM_GENRES.id_genre = GENRES.id_genre;
-```
-</details>
-
-
-**5. Identifier les réalisateurs et leurs films**
+**3. Identifier les réalisateurs et leurs films**
 
 Affichez sans doublon le nom (`nom`), le prénom (`prenom`) des cinéastes et le titre du film dirigé sous l'alias `TitreFilm` (`metier = 'Realisateur'`).
 
-<!-- expected-query: Q5
+<!-- expected-query: Q3
 SELECT DISTINCT PERSONNES.nom, PERSONNES.prenom, FILMS.titre AS TitreFilm FROM PERSONNES JOIN CASTINGS ON PERSONNES.id_personne = CASTINGS.id_personne JOIN FILMS ON CASTINGS.id_film = FILMS.id_film WHERE CASTINGS.metier = 'Realisateur';
 -->
 
@@ -112,73 +85,36 @@ WHERE CASTINGS.metier = 'Realisateur';
 </details>
 
 
-**6. Lister les acteurs tenant le rôle principal d'affiche**
+**4. Cinéphiles ayant très bien noté un film d'Action en salle**
 
-Affichez sans doublon le nom (`nom`), le prénom (`prenom`) de l'acteur, le nom du personnage sous l'alias `Personnage` (`personnage`) et le titre du film (`titre`) pour les comédiens figurant en tête d'affiche (`metier = 'Acteur'` et `ordre_importance = 1`).
+Listez sans doublon le pseudo (`pseudo`) et la ville (`ville`) des cinéphiles qui ont vu en salle de cinéma au moins un film du genre Action et lui ont attribué une note supérieure ou égale à 4.5.
 
-<!-- expected-query: Q6
-SELECT DISTINCT PERSONNES.nom, PERSONNES.prenom, CASTINGS.personnage AS Personnage, FILMS.titre FROM PERSONNES JOIN CASTINGS ON PERSONNES.id_personne = CASTINGS.id_personne JOIN FILMS ON CASTINGS.id_film = FILMS.id_film WHERE CASTINGS.metier = 'Acteur' AND CASTINGS.ordre_importance = 1;
+<!-- expected-query: Q4
+SELECT DISTINCT C.pseudo, C.ville FROM CINEPHILES C JOIN AVIS A ON C.id_cinephile = A.id_cinephile JOIN FILMS F ON A.id_film = F.id_film JOIN FILM_GENRES FG ON F.id_film = FG.id_film JOIN GENRES G ON FG.id_genre = G.id_genre WHERE G.nom_genre = 'Action' AND A.note_attribuee >= 4.5 AND A.vu_au_cinema = 1;
 -->
 
 <details>
 <summary>💡 Solution</summary>
 
 ```sql
-SELECT DISTINCT PERSONNES.nom, PERSONNES.prenom, CASTINGS.personnage AS Personnage, FILMS.titre
-FROM PERSONNES
-JOIN CASTINGS ON PERSONNES.id_personne = CASTINGS.id_personne
-JOIN FILMS ON CASTINGS.id_film = FILMS.id_film
-WHERE CASTINGS.metier = 'Acteur' AND CASTINGS.ordre_importance = 1;
+SELECT DISTINCT C.pseudo, C.ville
+FROM CINEPHILES C
+JOIN AVIS A ON C.id_cinephile = A.id_cinephile
+JOIN FILMS F ON A.id_film = F.id_film
+JOIN FILM_GENRES FG ON F.id_film = FG.id_film
+JOIN GENRES G ON FG.id_genre = G.id_genre
+WHERE G.nom_genre = 'Action'
+  AND A.note_attribuee >= 4.5
+  AND A.vu_au_cinema = 1;
 ```
 </details>
 
 
-**7. Consulter les avis rédigés par un cinéphile donné**
-
-Pour le cinéphile ayant l'identifiant 1 (`id_cinephile = 1`), affichez le titre du film (`titre`), la note attribuée (`note_attribuee`), le canal en salle (`vu_au_cinema`) et la date de la séance (`date_seance`).
-
-<!-- expected-query: Q7
-SELECT FILMS.titre, AVIS.note_attribuee, AVIS.vu_au_cinema, AVIS.date_seance FROM AVIS JOIN FILMS ON AVIS.id_film = FILMS.id_film WHERE AVIS.id_cinephile = 1;
--->
-
-<details>
-<summary>💡 Solution</summary>
-
-```sql
-SELECT FILMS.titre, AVIS.note_attribuee, AVIS.vu_au_cinema, AVIS.date_seance
-FROM AVIS
-JOIN FILMS ON AVIS.id_film = FILMS.id_film
-WHERE AVIS.id_cinephile = 1;
-```
-</details>
-
-
-**8. Croiser les cinéphiles et les films vus en salle de cinéma**
-
-Pour chaque projection vue en salle (`vu_au_cinema = 1`), affichez sans doublon le pseudo du spectateur (`pseudo`), le titre du film (`titre`) et la date de la séance (`date_seance`).
-
-<!-- expected-query: Q8
-SELECT DISTINCT CINEPHILES.pseudo, FILMS.titre, AVIS.date_seance FROM CINEPHILES JOIN AVIS ON CINEPHILES.id_cinephile = AVIS.id_cinephile JOIN FILMS ON AVIS.id_film = FILMS.id_film WHERE AVIS.vu_au_cinema = 1;
--->
-
-<details>
-<summary>💡 Solution</summary>
-
-```sql
-SELECT DISTINCT CINEPHILES.pseudo, FILMS.titre, AVIS.date_seance
-FROM CINEPHILES
-JOIN AVIS ON CINEPHILES.id_cinephile = AVIS.id_cinephile
-JOIN FILMS ON AVIS.id_film = FILMS.id_film
-WHERE AVIS.vu_au_cinema = 1;
-```
-</details>
-
-
-**9. Compter le nombre de films par genre**
+**5. Compter le nombre de films par genre**
 
 Pour chaque genre, affichez son intitulé (`nom_genre`) et le nombre total de films associés sous l'alias `NbFilms`. Tous les genres doivent figurer dans le résultat (en affichant 0 pour les genres sans film répertorié).
 
-<!-- expected-query: Q9
+<!-- expected-query: Q5
 SELECT GENRES.nom_genre, COUNT(FILM_GENRES.id_film) AS NbFilms FROM GENRES LEFT JOIN FILM_GENRES ON GENRES.id_genre = FILM_GENRES.id_genre GROUP BY GENRES.id_genre, GENRES.nom_genre;
 -->
 
@@ -194,125 +130,81 @@ GROUP BY GENRES.id_genre, GENRES.nom_genre;
 </details>
 
 
-**10. Identifier les cinéphiles prolifiques**
+**6. Nombre d'avis et moyenne des notes par cinéphile**
 
-Affichez le pseudo (`pseudo`) et le nombre total de critiques rédigées sous l'alias `NbAvis` pour les membres ayant enregistré strictement plus de 6 avis.
+Pour chaque cinéphile de la communauté, affichez son pseudo (`pseudo`), le nombre total d'avis rédigés sous l'alias `NbAvis` et sa note moyenne attribuée arrondie à 2 décimales sous l'alias `MoyenneNotes`. Les membres qui n'ont jamais rédigé d'avis doivent apparaître avec la valeur 0 pour `NbAvis`.
 
-<!-- expected-query: Q10
-SELECT CINEPHILES.pseudo, COUNT(AVIS.id_avis) AS NbAvis FROM CINEPHILES JOIN AVIS ON CINEPHILES.id_cinephile = AVIS.id_cinephile GROUP BY CINEPHILES.id_cinephile, CINEPHILES.pseudo HAVING COUNT(AVIS.id_avis) > 6;
+<!-- expected-query: Q6
+SELECT C.pseudo, COUNT(A.id_avis) AS NbAvis, ROUND(AVG(A.note_attribuee), 2) AS MoyenneNotes FROM CINEPHILES C LEFT JOIN AVIS A ON C.id_cinephile = A.id_cinephile GROUP BY C.id_cinephile, C.pseudo;
 -->
 
 <details>
 <summary>💡 Solution</summary>
 
 ```sql
-SELECT CINEPHILES.pseudo, COUNT(AVIS.id_avis) AS NbAvis
-FROM CINEPHILES
-JOIN AVIS ON CINEPHILES.id_cinephile = AVIS.id_cinephile
-GROUP BY CINEPHILES.id_cinephile, CINEPHILES.pseudo
-HAVING COUNT(AVIS.id_avis) > 6;
+SELECT C.pseudo, COUNT(A.id_avis) AS NbAvis, ROUND(AVG(A.note_attribuee), 2) AS MoyenneNotes
+FROM CINEPHILES C
+LEFT JOIN AVIS A ON C.id_cinephile = A.id_cinephile
+GROUP BY C.id_cinephile, C.pseudo;
 ```
 </details>
 
 
-**11. Dénombrer les avis par film**
+**7. Afficher les cinéphiles de Lyon avec l'identité de leur parrain**
 
-Pour chaque film de la base, affichez son titre (`titre`) et son nombre total d'avis enregistrés sous l'alias `TotalAvis` (en incluant les films sans avis avec la valeur 0).
+Affichez tous les cinéphiles qui habitent à Lyon, y compris ceux qui n'ont pas de parrain. Pour chacun, affichez son identité (prénom suivi d'un espace et du nom, par exemple « Jean Dupont ») sous l'alias `Cinephile`, son pseudo (`pseudo`) et l'identité de son parrain sous l'alias `Parrain` (`NULL` si la personne n'a pas de parrain).
 
-<!-- expected-query: Q11
-SELECT FILMS.titre, COUNT(AVIS.id_avis) AS TotalAvis FROM FILMS LEFT JOIN AVIS ON FILMS.id_film = AVIS.id_film GROUP BY FILMS.id_film, FILMS.titre;
+<!-- expected-query: Q7
+SELECT CONCAT(Filleul.prenom, ' ', Filleul.nom) AS Cinephile, Filleul.pseudo, CONCAT(Parrain.prenom, ' ', Parrain.nom) AS Parrain FROM CINEPHILES Filleul LEFT JOIN CINEPHILES Parrain ON Filleul.id_parrain = Parrain.id_cinephile WHERE Filleul.ville = 'Lyon';
 -->
 
 <details>
 <summary>💡 Solution</summary>
 
 ```sql
-SELECT FILMS.titre, COUNT(AVIS.id_avis) AS TotalAvis
-FROM FILMS
-LEFT JOIN AVIS ON FILMS.id_film = AVIS.id_film
-GROUP BY FILMS.id_film, FILMS.titre;
+SELECT CONCAT(Filleul.prenom, ' ', Filleul.nom) AS Cinephile,
+       Filleul.pseudo,
+       CONCAT(Parrain.prenom, ' ', Parrain.nom) AS Parrain
+FROM CINEPHILES Filleul
+LEFT JOIN CINEPHILES Parrain ON Filleul.id_parrain = Parrain.id_cinephile
+WHERE Filleul.ville = 'Lyon';
 ```
+
+*💡 Remarque : L'auto-jointure externe LEFT JOIN permet d'afficher tous les cinéphiles, y compris ceux sans parrain (valeur NULL).*
 </details>
 
 
-**12. Personnes ayant cumulé les rôles d'acteur et de producteur sur le même film**
+**8. Genres ayant dépassé 5 milliards de dollars de recettes en 2025**
 
-Affichez sans doublon le nom (`nom`), le prénom (`prenom`) et le titre du film (`titre`) pour les artistes ayant été à la fois acteur et producteur sur un même long-métrage.
+Pour l'année 2025, listez les genres dont le cumul des recettes mondiales est strictement supérieur à 5 milliards de dollars. Pour chacun, affichez son libellé (`nom_genre`), le nombre de films distincts concernés sous l'alias `NbFilms` et le total des recettes exprimé en millions de dollars arrondi à 2 décimales sous l'alias `RecettesMillions`. Triez du plus grand montant de recettes au plus petit.
 
-<details>
-<summary>💡 Indice</summary>
-
-Effectuez deux jointures sur `CASTINGS` avec des alias distincts liés sur le même `id_personne` et `id_film`.
-</details>
-
-<!-- expected-query: Q12
-SELECT DISTINCT P.nom, P.prenom, F.titre FROM PERSONNES P JOIN CASTINGS C1 ON P.id_personne = C1.id_personne AND C1.metier = 'Acteur' JOIN CASTINGS C2 ON P.id_personne = C2.id_personne AND C2.metier = 'Producteur' AND C1.id_film = C2.id_film JOIN FILMS F ON C1.id_film = F.id_film;
+<!-- expected-query: Q8
+SELECT G.nom_genre, COUNT(DISTINCT F.id_film) AS NbFilms, ROUND(SUM(F.recettes) / 1000000.0, 2) AS RecettesMillions FROM GENRES G JOIN FILM_GENRES FG ON G.id_genre = FG.id_genre JOIN FILMS F ON FG.id_film = F.id_film WHERE YEAR(F.date_sortie) = 2025 GROUP BY G.id_genre, G.nom_genre HAVING SUM(F.recettes) > 5000000000 ORDER BY RecettesMillions DESC;
 -->
 
 <details>
 <summary>💡 Solution</summary>
 
 ```sql
-SELECT DISTINCT P.nom, P.prenom, F.titre
-FROM PERSONNES P
-JOIN CASTINGS C1 ON P.id_personne = C1.id_personne AND C1.metier = 'Acteur'
-JOIN CASTINGS C2 ON P.id_personne = C2.id_personne AND C2.metier = 'Producteur' AND C1.id_film = C2.id_film
-JOIN FILMS F ON C1.id_film = F.id_film;
-```
-
-*💡 Remarque : L'auto-jointure sur CASTINGS relie la même personne au même film pour deux métiers distincts.*
-</details>
-
-
-
-
-**13. Blockbusters de 2023 ayant dépassé 500 millions de recettes**
-
-Affichez le titre (`titre`), la date de sortie (`date_sortie`) et les recettes mondiales (`recettes`) pour les films sortis en 2023 (`strftime('%Y', date_sortie) = '2023'`) ayant généré strictement plus de 500 millions de dollars.
-
-<!-- expected-query: Q13
-SELECT titre, date_sortie, recettes FROM FILMS WHERE strftime('%Y', date_sortie) = '2023' AND recettes > 500000000;
--->
-
-<details>
-<summary>💡 Solution</summary>
-
-```sql
-SELECT titre, date_sortie, recettes
-FROM FILMS
-WHERE strftime('%Y', date_sortie) = '2023' AND recettes > 500000000;
+SELECT G.nom_genre,
+       COUNT(DISTINCT F.id_film) AS NbFilms,
+       ROUND(SUM(F.recettes) / 1000000.0, 2) AS RecettesMillions
+FROM GENRES G
+JOIN FILM_GENRES FG ON G.id_genre = FG.id_genre
+JOIN FILMS F ON FG.id_film = F.id_film
+WHERE YEAR(F.date_sortie) = 2025
+GROUP BY G.id_genre, G.nom_genre
+HAVING SUM(F.recettes) > 5000000000
+ORDER BY RecettesMillions DESC;
 ```
 </details>
 
 
-**14. Associer chaque réalisateur aux cinéphiles ayant mis la note maximale (5 étoiles)**
-
-Affichez sans doublon le nom du cinéaste sous l'alias `Realisateur`, le titre du film (`titre`) et le pseudo du cinéphile sous l'alias `Cinephile` ayant accordé une note parfaite de 5.0 à cette œuvre.
-
-<!-- expected-query: Q14
-SELECT DISTINCT P.nom AS Realisateur, F.titre, C.pseudo AS Cinephile FROM PERSONNES P JOIN CASTINGS Ct ON P.id_personne = Ct.id_personne AND Ct.metier = 'Realisateur' JOIN FILMS F ON Ct.id_film = F.id_film JOIN AVIS A ON F.id_film = A.id_film JOIN CINEPHILES C ON A.id_cinephile = C.id_cinephile WHERE A.note_attribuee = 5.0;
--->
-
-<details>
-<summary>💡 Solution</summary>
-
-```sql
-SELECT DISTINCT P.nom AS Realisateur, F.titre, C.pseudo AS Cinephile
-FROM PERSONNES P
-JOIN CASTINGS Ct ON P.id_personne = Ct.id_personne AND Ct.metier = 'Realisateur'
-JOIN FILMS F ON Ct.id_film = F.id_film
-JOIN AVIS A ON F.id_film = A.id_film
-JOIN CINEPHILES C ON A.id_cinephile = C.id_cinephile
-WHERE A.note_attribuee = 5.0;
-```
-</details>
-
-
-**15. Détecter les films orphelins sans aucun avis enregistré**
+**9. Détecter les films orphelins sans aucun avis enregistré**
 
 Affichez l'identifiant (`id_film`) et le titre (`titre`) des films répertoriés au catalogue qui n'ont fait l'objet d'absolument aucun avis rédigé.
 
-<!-- expected-query: Q15
+<!-- expected-query: Q9
 SELECT FILMS.id_film, FILMS.titre FROM FILMS LEFT JOIN AVIS ON FILMS.id_film = AVIS.id_film WHERE AVIS.id_avis IS NULL;
 -->
 
@@ -328,7 +220,3 @@ WHERE AVIS.id_avis IS NULL;
 
 *💡 Remarque : Le LEFT JOIN associé à WHERE clé IS NULL isole les lignes de la table de gauche sans correspondance à droite.*
 </details>
-
-
-
-
